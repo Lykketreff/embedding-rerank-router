@@ -27,7 +27,7 @@ AgentScope Java 2.0.5 已经提供 Embedding 能力：
 AgentScope Java 2.0.5 **没有提供独立的 RerankModel 接口**。本项目的 Rerank 部分按照
 AgentScope 的响应式风格提供 `RerankModel` 扩展接口，底层复用 AgentScope 的
 `HttpTransport` 和 `JsonUtils` 完成 HTTP 与 JSON 处理。当前支持 Cohere 兼容协议、Jina
-协议和 DashScope 原生协议。
+协议、OpenRouter 协议和 DashScope 原生协议。
 
 ## 依赖
 
@@ -123,6 +123,15 @@ model-router:
         models:
           rerank:
             model-name: rerank-v3.5
+
+      openrouter:
+        protocol: openrouter
+        api-key: ${OPENROUTER_API_KEY}
+        default-model: multimodal
+        models:
+          multimodal:
+            model-name: nvidia/nemotron-3.5-rerank-8b:free
+            top-n: 3
 ```
 
 完整示例见 [application-example.yml](src/main/resources/application-example.yml)。
@@ -158,7 +167,7 @@ model-router:
 
 | 字段 | 层级 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `protocol` | 厂商 / 模型 | 否 | `cohere`、`jina`、`dashscope`；为空时使用厂商 key |
+| `protocol` | 厂商 / 模型 | 否 | `cohere`、`jina`、`dashscope`、`openrouter`；为空时使用厂商 key |
 | `base-url` | 厂商 | 否 | 厂商 Base URL；为空时使用协议默认值 |
 | `api-key` | 厂商 | 否 | 配置后发送 `Authorization: Bearer <token>` |
 | `endpoint-path` | 厂商 / 模型 | 否 | 端点路径；模型级覆盖厂商级，再回退到协议默认值 |
@@ -173,9 +182,38 @@ model-router:
 | `cohere` | `https://api.cohere.com` | `/v2/rerank` | Cohere v2 格式，也适用于兼容协议厂商 |
 | `jina` | `https://api.jina.ai` | `/v1/rerank` | 与 Cohere 相同的扁平请求/响应结构 |
 | `dashscope` | `https://dashscope.aliyuncs.com` | `/api/v1/services/rerank/text-rerank/text-rerank` | DashScope `input` / `parameters` 嵌套格式 |
+| `openrouter` | `https://openrouter.ai` | `/api/v1/rerank` | 扁平格式，支持字符串文档和 `{text, image}` 多模态文档对象 |
 
 Cohere 兼容的第三方服务可以设置 `protocol: cohere`，再通过 `base-url` 和 `endpoint-path`
 覆盖地址。DashScope 新模型或业务空间需要自定义域名时，配置 `base-url` 即可。
+
+OpenRouter 的 `documents` 可以包含字符串，也可以包含带 `text` / `image` 字段的对象，
+例如：
+
+```yaml
+model-router:
+  rerank:
+    default-provider: openrouter
+    providers:
+      openrouter:
+        protocol: openrouter
+        api-key: ${OPENROUTER_API_KEY}
+        models:
+          multimodal:
+            model-name: nvidia/nemotron-3.5-rerank-8b:free
+```
+
+```java
+List<Map<String, String>> documents = List.of(
+        Map.of("image", "https://example.com/cat.jpg"),
+        Map.of("text", "A fluffy cat sitting on a windowsill."),
+        Map.of("text", "A street map of downtown Berlin."));
+
+List<RerankResult<Map<String, String>>> results = rerankRouter
+        .getModel("openrouter", "multimodal")
+        .rerank("a photograph of a cat", documents, 3)
+        .block();
+```
 
 如果 Spring 容器中存在唯一的 `HttpTransport` Bean，Rerank 自动配置会使用它；否则使用
 AgentScope 的 `HttpTransportFactory.getDefault()`。
@@ -210,7 +248,7 @@ SimpleKnowledge knowledge = SimpleKnowledge.builder()
 RerankModelRouter rerankRouter;
 
 RerankModel model = rerankRouter.getModel("jina", "rerank");
-List<RerankResult> results = model.rerank(
+List<RerankResult<String>> results = model.rerank(
         "需要查询的问题",
         List.of("候选文档1", "候选文档2", "候选文档3"),
         5).block();
@@ -219,11 +257,15 @@ List<RerankResult> results = model.rerank(
 `RerankResult` 包含：
 
 - `index`：文档在原始 `documents` 列表中的下标
-- `document`：原始文档文本
+- `document`：原始文档输入，类型与 `documents` 元素类型一致（通常为 String 或 Map）
 - `relevanceScore`：相关性分数
 
 如果 `topN` 传入 `null`，使用模型配置的 `top-n`；模型未配置时由服务端决定。`documents` 为
 空列表时直接返回空结果，不发起 HTTP 请求。
+
+`RerankModel` 的文档参数是泛型 `List<D>`，返回值是 `List<RerankResult<D>>`。如果协议支持
+结构化文档，可以直接传入 `Map` 或自定义对象，结果会保留相同的 Java 类型，不会强制转换成
+String。
 
 ### 动态切换
 

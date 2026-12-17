@@ -72,3 +72,12 @@ model-router:
         models:
           gte-v2:
             model-name: gte-rerank-v2
+
+      openrouter:
+        protocol: openrouter
+        api-key: ${OPENROUTER_API_KEY}
+        default-model: multimodal
+        models:
+          multimodal:
+            model-name: nvidia/nemotron-3.5-rerank-8b:free
+            top-n: 3

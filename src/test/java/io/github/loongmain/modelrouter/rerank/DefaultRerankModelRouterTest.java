@@ -47,11 +47,12 @@ class DefaultRerankModelRouterTest {
         assertSame(model, router.getModel("cohere", "rerank"));
         assertEquals("rerank-v3.5", model.getModelName());
 
-        List<RerankResult> results = model.rerank("query", List.of("doc-a", "doc-b")).block();
+        List<RerankResult<String>> results =
+                model.rerank("query", List.of("doc-a", "doc-b")).block();
         assertNotNull(results);
         assertEquals(2, results.size());
-        assertEquals(new RerankResult(1, "doc-b", 0.93), results.get(0));
-        assertEquals(new RerankResult(0, "doc-a", 0.21), results.get(1));
+        assertEquals(new RerankResult<>(1, "doc-b", 0.93), results.get(0));
+        assertEquals(new RerankResult<>(0, "doc-a", 0.21), results.get(1));
 
         HttpRequest request = transport.lastRequest();
         assertNotNull(request);
@@ -83,7 +84,7 @@ class DefaultRerankModelRouterTest {
         RerankModelRouter router = router(properties, transport);
         RerankModel model = router.getModel("jina", "rerank");
 
-        List<RerankResult> results =
+        List<RerankResult<String>> results =
                 model.rerank("query", List.of("doc-a", "doc-b"), 1).block();
         assertNotNull(results);
         assertEquals(1, results.size());
@@ -93,6 +94,64 @@ class DefaultRerankModelRouterTest {
                 JsonUtils.getJsonCodec().fromJson(transport.lastRequest().getBody(), Map.class);
         assertEquals(1, body.get("top_n"));
         assertFalse(body.containsKey("unexpected"));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void callsOpenRouterWithTextAndImageDocuments() {
+        RerankRouterProperties properties = new RerankRouterProperties();
+        properties.setDefaultProvider("openrouter");
+        ProviderConfig provider = provider("openrouter", "openrouter-key", null, null, 3);
+        model(provider, "multimodal", "nvidia/nemotron-3.5-rerank-8b:free", null, null);
+        properties.getProviders().put("openrouter", provider);
+
+        FakeHttpTransport transport = new FakeHttpTransport(FakeHttpTransport.jsonResponse(
+                200,
+                """
+                {
+                  "id": "gen-rerank-1",
+                  "provider": "nvidia",
+                  "results": [
+                    {"index": 2, "relevance_score": 0.98, "document": {"image": "https://example.test/cat.jpg"}},
+                    {"index": 1, "relevance_score": 0.42},
+                    {"index": 0, "relevance_score": 0.05}
+                  ]
+                }
+                """));
+
+        RerankModel model = router(properties, transport).getModel("openrouter");
+        List<Map<String, String>> documents = List.of(
+                Map.of("image", "https://example.test/cat.jpg"),
+                Map.of("text", "A fluffy cat sitting on a windowsill in the sun."),
+                Map.of("text", "A street map of downtown Berlin."));
+
+        List<RerankResult<Map<String, String>>> results = model
+                .rerank("a photograph of a cat", documents)
+                .block();
+        assertNotNull(results);
+        assertEquals(3, results.size());
+        assertEquals(new RerankResult<>(2, documents.get(2), 0.98), results.get(0));
+        assertEquals(1, results.get(1).index());
+        assertEquals("A fluffy cat sitting on a windowsill in the sun.",
+                results.get(1).document().get("text"));
+
+        HttpRequest request = transport.lastRequest();
+        assertNotNull(request);
+        assertEquals("https://openrouter.ai/api/v1/rerank", request.getUrl());
+        assertEquals("Bearer openrouter-key", request.getHeaders().get("Authorization"));
+
+        Map<String, Object> body =
+                JsonUtils.getJsonCodec().fromJson(request.getBody(), Map.class);
+        assertEquals("nvidia/nemotron-3.5-rerank-8b:free", body.get("model"));
+        assertEquals("a photograph of a cat", body.get("query"));
+        assertEquals(3, body.get("top_n"));
+        assertEquals(false, body.get("return_documents"));
+
+        List<Map<String, String>> sentDocuments =
+                (List<Map<String, String>>) body.get("documents");
+        assertEquals(documents, sentDocuments);
+        assertEquals("https://example.test/cat.jpg", sentDocuments.get(0).get("image"));
+        assertFalse(sentDocuments.get(0).containsKey("text"));
     }
 
     @Test
@@ -123,7 +182,7 @@ class DefaultRerankModelRouterTest {
                 """));
         RerankModelRouter router = router(properties, transport);
 
-        List<RerankResult> results =
+        List<RerankResult<String>> results =
                 router.getModel("dashscope").rerank("query", List.of("doc-a", "doc-b")).block();
         assertNotNull(results);
         assertEquals(2, results.size());
@@ -229,7 +288,8 @@ class DefaultRerankModelRouterTest {
         FakeHttpTransport transport = new FakeHttpTransport();
         RerankModel model = router(properties, transport).getModel("cohere", "rerank");
 
-        List<RerankResult> empty = model.rerank("query", List.of()).block();
+        List<RerankResult<String>> empty =
+                model.rerank("query", List.<String>of()).block();
         assertNotNull(empty);
         assertTrue(empty.isEmpty());
         assertNull(transport.lastRequest());

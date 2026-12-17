@@ -15,7 +15,8 @@ enum RerankProtocol {
             "dashscope",
             "https://dashscope.aliyuncs.com",
             "/api/v1/services/rerank/text-rerank/text-rerank",
-            true);
+            true),
+    OPENROUTER("openrouter", "https://openrouter.ai", "/api/v1/rerank", false);
 
     private final String id;
     private final String defaultBaseUrl;

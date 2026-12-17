@@ -28,6 +28,7 @@ import java.util.Map;
  *   <li>{@code cohere}：Cohere v2 及 Cohere 兼容的重排序接口</li>
  *   <li>{@code jina}：Jina Reranker API</li>
  *   <li>{@code dashscope}：DashScope 原生文本重排序接口</li>
+ *   <li>{@code openrouter}：OpenRouter 重排序接口，支持文本和多模态文档对象</li>
  * </ul>
  */
 @ConfigurationProperties(prefix = "model-router.rerank", ignoreUnknownFields = false)
@@ -65,7 +66,7 @@ public class RerankRouterProperties {
     public static class ProviderConfig {
 
         /**
-         * 底层 Rerank 协议，例如 cohere、jina、dashscope；为空时使用厂商 key 本身。
+         * 底层 Rerank 协议，例如 cohere、jina、dashscope、openrouter；为空时使用厂商 key 本身。
          */
         private String protocol;
 

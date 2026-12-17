@@ -21,8 +21,10 @@ import java.util.Objects;
 /**
  * 通过 AgentScope {@link HttpTransport} 调用 Rerank HTTP API 的实现。
  *
- * <p>请求体构造与响应解析支持 Cohere 兼容格式和 DashScope 原生格式。底层 HTTP 客户端、超时、
- * JSON 编解码分别复用 AgentScope 的 {@code HttpTransport} 与 {@code JsonUtils}。
+ * <p>请求体构造与响应解析支持 Cohere 兼容格式、OpenRouter 格式和 DashScope 原生格式。
+ * 底层 HTTP 客户端、超时、JSON 编解码分别复用 AgentScope 的 {@code HttpTransport} 与
+ * {@code JsonUtils}。documents 会按原类型序列化，因此既可以传文本字符串，也可以传 OpenRouter
+ * 多模态文档对象。
  */
 final class HttpRerankModel implements RerankModel {
 
@@ -57,14 +59,14 @@ final class HttpRerankModel implements RerankModel {
     }
 
     @Override
-    public Mono<List<RerankResult>> rerank(String query, List<String> documents) {
+    public <D> Mono<List<RerankResult<D>>> rerank(String query, List<D> documents) {
         return rerank(query, documents, null);
     }
 
     @Override
-    public Mono<List<RerankResult>> rerank(String query,
-                                          List<String> documents,
-                                          Integer topN) {
+    public <D> Mono<List<RerankResult<D>>> rerank(String query,
+                                                 List<D> documents,
+                                                 Integer topN) {
         return Mono.defer(() -> {
             if (query == null || query.isBlank()) {
                 return Mono.error(new RerankException(
@@ -88,7 +90,7 @@ final class HttpRerankModel implements RerankModel {
                         "Rerank topN 必须大于 0，模型: " + provider + "/" + modelKey
                                 + "，实际值: " + effectiveTopN));
             }
-            List<String> inputDocuments = List.copyOf(documents);
+            List<D> inputDocuments = List.copyOf(documents);
             Integer requestTopN = effectiveTopN;
 
             return Mono.fromCallable(() -> doRerank(query, inputDocuments, requestTopN))
@@ -101,9 +103,9 @@ final class HttpRerankModel implements RerankModel {
         return modelName;
     }
 
-    private List<RerankResult> doRerank(String query,
-                                        List<String> documents,
-                                        Integer topN) {
+    private <D> List<RerankResult<D>> doRerank(String query,
+                                               List<D> documents,
+                                               Integer topN) {
         try {
             JsonCodec codec = JsonUtils.getJsonCodec();
             String requestBody = codec.toJson(buildRequestBody(query, documents, topN));
@@ -141,7 +143,7 @@ final class HttpRerankModel implements RerankModel {
     }
 
     private Map<String, Object> buildRequestBody(String query,
-                                                 List<String> documents,
+                                                 List<?> documents,
                                                  Integer topN) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("model", modelName);
@@ -170,9 +172,9 @@ final class HttpRerankModel implements RerankModel {
         return body;
     }
 
-    private List<RerankResult> parseResponse(JsonCodec codec,
-                                             String responseBody,
-                                             List<String> documents) {
+    private <D> List<RerankResult<D>> parseResponse(JsonCodec codec,
+                                                    String responseBody,
+                                                    List<D> documents) {
         if (responseBody == null || responseBody.isBlank()) {
             throw new RerankException("Rerank 服务返回了空响应体，模型: "
                     + provider + "/" + modelKey);
@@ -197,7 +199,7 @@ final class HttpRerankModel implements RerankModel {
                     + provider + "/" + modelKey);
         }
 
-        List<RerankResult> results = new ArrayList<>(scores.size());
+        List<RerankResult<D>> results = new ArrayList<>(scores.size());
         for (Score score : scores) {
             if (score == null || score.index() == null) {
                 throw new RerankException("Rerank 响应存在缺少 index 的结果，模型: "
@@ -213,7 +215,7 @@ final class HttpRerankModel implements RerankModel {
                 throw new RerankException("Rerank 响应缺少有效的 relevance_score，模型: "
                         + provider + "/" + modelKey);
             }
-            results.add(new RerankResult(index, documents.get(index), score.relevanceScore()));
+            results.add(new RerankResult<>(index, documents.get(index), score.relevanceScore()));
         }
         return List.copyOf(results);
     }
