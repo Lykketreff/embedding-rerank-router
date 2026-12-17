@@ -1,0 +1,2 @@
+io.github.loongmain.modelrouter.embedding.EmbeddingRouterAutoConfiguration
+io.github.loongmain.modelrouter.rerank.RerankRouterAutoConfiguration
