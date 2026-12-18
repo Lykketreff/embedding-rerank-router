@@ -7,77 +7,78 @@
 # 4) embedding 的 dimensions 可按模型配置；
 # 5) rerank 的 endpoint-path、top-n 可在厂商级设置，并由模型级覆盖。
 # ============================================================================
-model-router:
-  embedding:
-    default-provider: dashscope
-    providers:
-      dashscope:
-        protocol: dashscope
-        api-key: ${DASHSCOPE_API_KEY}
-        default-model: text
-        models:
-          text:
-            model-name: text-embedding-v3
-            dimensions: 1024
+loongmain:
+  model-router:
+    embedding:
+      default-provider: dashscope
+      providers:
+        dashscope:
+          protocol: dashscope
+          api-key: ${DASHSCOPE_API_KEY}
+          default-model: text
+          models:
+            text:
+              model-name: text-embedding-v3
+              dimensions: 1024
 
-      openai:
-        protocol: openai
-        api-key: ${OPENAI_API_KEY}
-        base-url: https://api.openai.com/v1
-        default-model: small
-        models:
-          small:
-            model-name: text-embedding-3-small
-            dimensions: 1536
-          large:
-            model-name: text-embedding-3-large
-            dimensions: 3072
+        openai:
+          protocol: openai
+          api-key: ${OPENAI_API_KEY}
+          base-url: https://api.openai.com/v1
+          default-model: small
+          models:
+            small:
+              model-name: text-embedding-3-small
+              dimensions: 1536
+            large:
+              model-name: text-embedding-3-large
+              dimensions: 3072
 
-      local:
-        protocol: ollama
-        base-url: http://localhost:11434
-        default-model: nomic
-        models:
-          nomic:
-            model-name: nomic-embed-text
-            dimensions: 768
+        local:
+          protocol: ollama
+          base-url: http://localhost:11434
+          default-model: nomic
+          models:
+            nomic:
+              model-name: nomic-embed-text
+              dimensions: 768
 
-  rerank:
-    default-provider: jina
-    providers:
-      jina:
-        protocol: jina
-        api-key: ${JINA_API_KEY}
-        default-model: rerank
-        models:
-          rerank:
-            model-name: jina-reranker-v2-base-multilingual
-            top-n: 3
+    rerank:
+      default-provider: jina
+      providers:
+        jina:
+          protocol: jina
+          api-key: ${JINA_API_KEY}
+          default-model: rerank
+          models:
+            rerank:
+              model-name: jina-reranker-v2-base-multilingual
+              top-n: 3
 
-      cohere:
-        protocol: cohere
-        api-key: ${COHERE_API_KEY}
-        base-url: https://api.cohere.com
-        default-model: rerank
-        top-n: 5
-        models:
-          rerank:
-            model-name: rerank-v3.5
+        cohere:
+          protocol: cohere
+          api-key: ${COHERE_API_KEY}
+          base-url: https://api.cohere.com
+          default-model: rerank
+          top-n: 5
+          models:
+            rerank:
+              model-name: rerank-v3.5
 
-      dashscope:
-        protocol: dashscope
-        api-key: ${DASHSCOPE_API_KEY}
-        # 部分 DashScope 新模型使用业务空间域名，按需覆盖 base-url。
-        default-model: gte-v2
-        models:
-          gte-v2:
-            model-name: gte-rerank-v2
+        dashscope:
+          protocol: dashscope
+          api-key: ${DASHSCOPE_API_KEY}
+          # 部分 DashScope 新模型使用业务空间域名，按需覆盖 base-url。
+          default-model: gte-v2
+          models:
+            gte-v2:
+              model-name: gte-rerank-v2
 
-      openrouter:
-        protocol: openrouter
-        api-key: ${OPENROUTER_API_KEY}
-        default-model: multimodal
-        models:
-          multimodal:
-            model-name: nvidia/nemotron-3.5-rerank-8b:free
-            top-n: 3
+        openrouter:
+          protocol: openrouter
+          api-key: ${OPENROUTER_API_KEY}
+          default-model: multimodal
+          models:
+            multimodal:
+              model-name: nvidia/nemotron-3.5-rerank-8b:free
+              top-n: 3

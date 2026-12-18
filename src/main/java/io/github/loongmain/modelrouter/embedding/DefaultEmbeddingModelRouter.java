@@ -37,7 +37,7 @@ class DefaultEmbeddingModelRouter implements EmbeddingModelRouter {
         if (configuredDefault != null) {
             if (!properties.getProviders().containsKey(configuredDefault)) {
                 throw new IllegalArgumentException(
-                        "model-router.embedding.default-provider 指向不存在的厂商: "
+                        "loongmain.model-router.embedding.default-provider 指向不存在的厂商: "
                                 + configuredDefault + "，可选厂商: "
                                 + properties.getProviders().keySet());
             }
@@ -54,7 +54,7 @@ class DefaultEmbeddingModelRouter implements EmbeddingModelRouter {
         String provider = activeProvider.get();
         if (provider == null) {
             throw new IllegalStateException(
-                    "没有配置任何 Embedding 厂商，请检查 model-router.embedding.providers");
+                    "没有配置任何 Embedding 厂商，请检查 loongmain.model-router.embedding.providers");
         }
         return getModel(provider);
     }

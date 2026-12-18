@@ -35,7 +35,7 @@ class DefaultRerankModelRouter implements RerankModelRouter {
         if (configuredDefault != null) {
             if (!properties.getProviders().containsKey(configuredDefault)) {
                 throw new IllegalArgumentException(
-                        "model-router.rerank.default-provider 指向不存在的厂商: "
+                        "loongmain.model-router.rerank.default-provider 指向不存在的厂商: "
                                 + configuredDefault + "，可选厂商: "
                                 + properties.getProviders().keySet());
             }
@@ -52,7 +52,7 @@ class DefaultRerankModelRouter implements RerankModelRouter {
         String provider = activeProvider.get();
         if (provider == null) {
             throw new IllegalStateException(
-                    "没有配置任何 Rerank 厂商，请检查 model-router.rerank.providers");
+                    "没有配置任何 Rerank 厂商，请检查 loongmain.model-router.rerank.providers");
         }
         return getModel(provider);
     }

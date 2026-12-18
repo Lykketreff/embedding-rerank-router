@@ -31,7 +31,7 @@ import java.util.Map;
  *   <li>{@code openrouter}：OpenRouter 重排序接口，支持文本和多模态文档对象</li>
  * </ul>
  */
-@ConfigurationProperties(prefix = "model-router.rerank", ignoreUnknownFields = false)
+@ConfigurationProperties(prefix = "loongmain.model-router.rerank", ignoreUnknownFields = false)
 public class RerankRouterProperties {
 
     /**

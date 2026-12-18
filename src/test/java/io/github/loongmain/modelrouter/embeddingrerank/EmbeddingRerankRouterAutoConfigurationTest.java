@@ -30,19 +30,19 @@ class EmbeddingRerankRouterAutoConfigurationTest {
     void bindsBothRoutersAndUsesHttpTransportBean() {
         contextRunner
                 .withPropertyValues(
-                        "model-router.embedding.default-provider=openai",
-                        "model-router.embedding.providers.openai.protocol=openai",
-                        "model-router.embedding.providers.openai.api-key=embedding-key",
-                        "model-router.embedding.providers.openai.default-model=small",
-                        "model-router.embedding.providers.openai.models.small.model-name="
+                        "loongmain.model-router.embedding.default-provider=openai",
+                        "loongmain.model-router.embedding.providers.openai.protocol=openai",
+                        "loongmain.model-router.embedding.providers.openai.api-key=embedding-key",
+                        "loongmain.model-router.embedding.providers.openai.default-model=small",
+                        "loongmain.model-router.embedding.providers.openai.models.small.model-name="
                                 + "text-embedding-3-small",
-                        "model-router.embedding.providers.openai.models.small.dimensions=1536",
-                        "model-router.rerank.default-provider=cohere",
-                        "model-router.rerank.providers.cohere.protocol=cohere",
-                        "model-router.rerank.providers.cohere.api-key=rerank-key",
-                        "model-router.rerank.providers.cohere.default-model=rerank",
-                        "model-router.rerank.providers.cohere.top-n=1",
-                        "model-router.rerank.providers.cohere.models.rerank.model-name="
+                        "loongmain.model-router.embedding.providers.openai.models.small.dimensions=1536",
+                        "loongmain.model-router.rerank.default-provider=cohere",
+                        "loongmain.model-router.rerank.providers.cohere.protocol=cohere",
+                        "loongmain.model-router.rerank.providers.cohere.api-key=rerank-key",
+                        "loongmain.model-router.rerank.providers.cohere.default-model=rerank",
+                        "loongmain.model-router.rerank.providers.cohere.top-n=1",
+                        "loongmain.model-router.rerank.providers.cohere.models.rerank.model-name="
                                 + "rerank-v3.5")
                 .run(context -> {
                     assertNull(context.getStartupFailure());

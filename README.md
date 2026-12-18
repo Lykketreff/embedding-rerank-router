@@ -9,7 +9,7 @@ Java 包名：
 - `io.github.loongmain.modelrouter.embedding`
 - `io.github.loongmain.modelrouter.rerank`
 
-当前版本为 `0.1.0-SNAPSHOT`，由父项目 `model-router-starter` 管理版本和依赖坐标。
+当前版本为 `0.1.0-SNAPSHOT`，由父项目 `agent-starter-parent` 管理版本和依赖坐标。
 
 ## AgentScope 能力边界
 
@@ -50,7 +50,7 @@ AgentScope 的响应式风格提供 `RerankModel` 扩展接口，底层复用 Ag
     <dependencies>
         <dependency>
             <groupId>io.github.loongmain</groupId>
-            <artifactId>model-router-starter</artifactId>
+            <artifactId>agent-starter-parent</artifactId>
             <version>0.1.0-SNAPSHOT</version>
             <type>pom</type>
             <scope>import</scope>
@@ -71,67 +71,68 @@ AgentScope 的响应式风格提供 `RerankModel` 扩展接口，底层复用 Ag
 Embedding 和 Rerank 使用两个独立前缀，可以分别选择默认厂商和默认模型：
 
 ```yaml
-model-router:
-  embedding:
-    default-provider: dashscope
-    providers:
-      dashscope:
-        protocol: dashscope
-        api-key: ${DASHSCOPE_API_KEY}
-        default-model: text
-        models:
-          text:
-            model-name: text-embedding-v3
-            dimensions: 1024
+loongmain:
+  model-router:
+    embedding:
+      default-provider: dashscope
+      providers:
+        dashscope:
+          protocol: dashscope
+          api-key: ${DASHSCOPE_API_KEY}
+          default-model: text
+          models:
+            text:
+              model-name: text-embedding-v3
+              dimensions: 1024
 
-      openai:
-        protocol: openai
-        api-key: ${OPENAI_API_KEY}
-        base-url: https://api.openai.com/v1
-        default-model: small
-        models:
-          small:
-            model-name: text-embedding-3-small
-            dimensions: 1536
+        openai:
+          protocol: openai
+          api-key: ${OPENAI_API_KEY}
+          base-url: https://api.openai.com/v1
+          default-model: small
+          models:
+            small:
+              model-name: text-embedding-3-small
+              dimensions: 1536
 
-      local:
-        protocol: ollama
-        base-url: http://localhost:11434
-        default-model: nomic
-        models:
-          nomic:
-            model-name: nomic-embed-text
-            dimensions: 768
+        local:
+          protocol: ollama
+          base-url: http://localhost:11434
+          default-model: nomic
+          models:
+            nomic:
+              model-name: nomic-embed-text
+              dimensions: 768
 
-  rerank:
-    default-provider: jina
-    providers:
-      jina:
-        protocol: jina
-        api-key: ${JINA_API_KEY}
-        default-model: rerank
-        models:
-          rerank:
-            model-name: jina-reranker-v2-base-multilingual
-            top-n: 3
+    rerank:
+      default-provider: jina
+      providers:
+        jina:
+          protocol: jina
+          api-key: ${JINA_API_KEY}
+          default-model: rerank
+          models:
+            rerank:
+              model-name: jina-reranker-v2-base-multilingual
+              top-n: 3
 
-      cohere:
-        protocol: cohere
-        api-key: ${COHERE_API_KEY}
-        base-url: https://api.cohere.com
-        default-model: rerank
-        models:
-          rerank:
-            model-name: rerank-v3.5
+        cohere:
+          protocol: cohere
+          api-key: ${COHERE_API_KEY}
+          base-url: https://api.cohere.com
+          default-model: rerank
+          models:
+            rerank:
+              model-name: rerank-v3.5
 
-      openrouter:
-        protocol: openrouter
-        api-key: ${OPENROUTER_API_KEY}
-        default-model: multimodal
-        models:
-          multimodal:
-            model-name: nvidia/nemotron-3.5-rerank-8b:free
-            top-n: 3
+        openrouter:
+          protocol: openrouter
+          api-key: ${OPENROUTER_API_KEY}
+          default-model: multimodal
+          models:
+            multimodal:
+              model-name: nvidia/nemotron-3.5-rerank-8b:free
+              top-n: 3
 ```
 
 完整示例见 [application-example.yml](src/main/resources/application-example.yml)。
@@ -191,16 +192,17 @@ OpenRouter 的 `documents` 可以包含字符串，也可以包含带 `text` / `
 例如：
 
 ```yaml
-model-router:
-  rerank:
-    default-provider: openrouter
-    providers:
-      openrouter:
-        protocol: openrouter
-        api-key: ${OPENROUTER_API_KEY}
-        models:
-          multimodal:
-            model-name: nvidia/nemotron-3.5-rerank-8b:free
+loongmain:
+  model-router:
+    rerank:
+      default-provider: openrouter
+      providers:
+        openrouter:
+          protocol: openrouter
+          api-key: ${OPENROUTER_API_KEY}
+          models:
+            multimodal:
+              model-name: nvidia/nemotron-3.5-rerank-8b:free
 ```
 
 ```java
@@ -307,7 +309,7 @@ rerankRouter.currentProvider();
 
 ```bash
 # 1. 安装父 POM
-mvn -f ../model-router-starter/pom.xml clean install -Dgpg.skip=true
+mvn -f ../agent-starter-parent/pom.xml clean install -Dgpg.skip=true
 
 # 2. 构建并测试当前 Starter
 mvn -f pom.xml clean verify -Dgpg.skip=true
@@ -323,7 +325,7 @@ POM 已包含 Maven Central 所需的项目元数据、Apache-2.0 LICENSE、Sour
 
 发布顺序：
 
-1. 确认父项目 `model-router-starter` 的 `0.1.0-SNAPSHOT` 已发布；
+1. 确认父项目 `agent-starter-parent` 的 `0.1.0-SNAPSHOT` 已发布；
 2. 在 IDEA 中打开本项目，执行 Maven 工具窗口的 `clean` → `deploy`；
 3. 或命令行执行：
 

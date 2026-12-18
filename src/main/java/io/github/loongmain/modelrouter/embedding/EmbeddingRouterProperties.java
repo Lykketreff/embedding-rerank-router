@@ -31,7 +31,7 @@ import java.util.Map;
  *   <li>{@code ollama}：AgentScope {@code OllamaTextEmbedding}</li>
  * </ul>
  */
-@ConfigurationProperties(prefix = "model-router.embedding", ignoreUnknownFields = false)
+@ConfigurationProperties(prefix = "loongmain.model-router.embedding", ignoreUnknownFields = false)
 public class EmbeddingRouterProperties {
 
     /**
