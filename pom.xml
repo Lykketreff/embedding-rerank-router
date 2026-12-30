@@ -17,7 +17,7 @@
 
     <name>embedding-rerank-router</name>
     <description>Configuration-driven multi-provider AgentScope embedding and rerank model starter</description>
-    <url>https://github.com/loongmain/embedding-rerank-router</url>
+    <url>https://github.com/lykketreff/embedding-rerank-router</url>
 
     <licenses>
         <license>
@@ -36,9 +36,9 @@
     </developers>
 
     <scm>
-        <connection>scm:git:https://github.com/loongmain/embedding-rerank-router.git</connection>
-        <developerConnection>scm:git:ssh://git@github.com/loongmain/embedding-rerank-router.git</developerConnection>
-        <url>https://github.com/loongmain/embedding-rerank-router</url>
+        <connection>scm:git:https://github.com/lykketreff/embedding-rerank-router.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/lykketreff/embedding-rerank-router.git</developerConnection>
+        <url>https://github.com/lykketreff/embedding-rerank-router</url>
     </scm>
 
     <dependencies>

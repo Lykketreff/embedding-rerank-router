@@ -6,7 +6,7 @@ import java.util.Set;
  * Rerank 模型路由入口。
  *
  * <p>业务代码按「厂商 key + 模型别名」取得 {@link RerankModel}，切换厂商或模型无需修改
- * 业务代码。所有配置来自 {@code loongmain.model-router.rerank.*}。
+ * 业务代码。所有配置来自 {@code lykke.model-router.rerank.*}。
  */
 public interface RerankModelRouter {
 

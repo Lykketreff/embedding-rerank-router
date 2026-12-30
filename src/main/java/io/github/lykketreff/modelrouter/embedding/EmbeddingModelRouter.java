@@ -9,7 +9,7 @@ import java.util.Set;
  *
  * <p>返回值直接使用 AgentScope Java 2.0 的 {@link EmbeddingModel}，业务方可以将其交给
  * AgentScope 的 {@code SimpleKnowledge} 等 RAG 组件。厂商、协议、Base URL、API Key、
- * 模型名和向量维度均来自 {@code loongmain.model-router.embedding.*} 配置。
+ * 模型名和向量维度均来自 {@code lykke.model-router.embedding.*} 配置。
  */
 public interface EmbeddingModelRouter {
 

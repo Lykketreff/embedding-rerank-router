@@ -30,19 +30,19 @@ class EmbeddingRerankRouterAutoConfigurationTest {
     void bindsBothRoutersAndUsesHttpTransportBean() {
         contextRunner
                 .withPropertyValues(
-                        "loongmain.model-router.embedding.default-provider=openai",
-                        "loongmain.model-router.embedding.providers.openai.protocol=openai",
-                        "loongmain.model-router.embedding.providers.openai.api-key=embedding-key",
-                        "loongmain.model-router.embedding.providers.openai.default-model=small",
-                        "loongmain.model-router.embedding.providers.openai.models.small.model-name="
+                        "lykke.model-router.embedding.default-provider=openai",
+                        "lykke.model-router.embedding.providers.openai.protocol=openai",
+                        "lykke.model-router.embedding.providers.openai.api-key=embedding-key",
+                        "lykke.model-router.embedding.providers.openai.default-model=small",
+                        "lykke.model-router.embedding.providers.openai.models.small.model-name="
                                 + "text-embedding-3-small",
-                        "loongmain.model-router.embedding.providers.openai.models.small.dimensions=1536",
-                        "loongmain.model-router.rerank.default-provider=cohere",
-                        "loongmain.model-router.rerank.providers.cohere.protocol=cohere",
-                        "loongmain.model-router.rerank.providers.cohere.api-key=rerank-key",
-                        "loongmain.model-router.rerank.providers.cohere.default-model=rerank",
-                        "loongmain.model-router.rerank.providers.cohere.top-n=1",
-                        "loongmain.model-router.rerank.providers.cohere.models.rerank.model-name="
+                        "lykke.model-router.embedding.providers.openai.models.small.dimensions=1536",
+                        "lykke.model-router.rerank.default-provider=cohere",
+                        "lykke.model-router.rerank.providers.cohere.protocol=cohere",
+                        "lykke.model-router.rerank.providers.cohere.api-key=rerank-key",
+                        "lykke.model-router.rerank.providers.cohere.default-model=rerank",
+                        "lykke.model-router.rerank.providers.cohere.top-n=1",
+                        "lykke.model-router.rerank.providers.cohere.models.rerank.model-name="
                                 + "rerank-v3.5")
                 .run(context -> {
                     assertNull(context.getStartupFailure());

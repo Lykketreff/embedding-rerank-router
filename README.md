@@ -6,8 +6,8 @@
 
 Java 包名：
 
-- `io.github.loongmain.modelrouter.embedding`
-- `io.github.loongmain.modelrouter.rerank`
+- `io.github.lykketreff.modelrouter.embedding`
+- `io.github.lykketreff.modelrouter.rerank`
 
 当前版本为 `0.1.0-SNAPSHOT`，由父项目 `agent-starter-parent` 管理版本和依赖坐标。
 
@@ -49,9 +49,9 @@ AgentScope 的响应式风格提供 `RerankModel` 扩展接口，底层复用 Ag
 <dependencyManagement>
     <dependencies>
         <dependency>
-            <groupId>io.github.loongmain</groupId>
+            <groupId>io.github.lykketreff</groupId>
             <artifactId>agent-starter-parent</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.1</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -59,7 +59,7 @@ AgentScope 的响应式风格提供 `RerankModel` 扩展接口，底层复用 Ag
 </dependencyManagement>
 
 <dependency>
-    <groupId>io.github.loongmain</groupId>
+    <groupId>io.github.lykketreff</groupId>
     <artifactId>embedding-rerank-router</artifactId>
 </dependency>
 ```
@@ -71,7 +71,7 @@ AgentScope 的响应式风格提供 `RerankModel` 扩展接口，底层复用 Ag
 Embedding 和 Rerank 使用两个独立前缀，可以分别选择默认厂商和默认模型：
 
 ```yaml
-loongmain:
+lykke:
   model-router:
     embedding:
       default-provider: dashscope
@@ -192,7 +192,7 @@ OpenRouter 的 `documents` 可以包含字符串，也可以包含带 `text` / `
 例如：
 
 ```yaml
-loongmain:
+lykke:
   model-router:
     rerank:
       default-provider: openrouter
@@ -334,7 +334,7 @@ mvn -f pom.xml clean deploy
 ```
 
 发布前请确认 IDEA 使用的 `settings.xml` 包含 server id 为 `central` 的 Central Portal Token，
-本机 GPG 私钥可用，并且 `io.github.loongmain` 的 SNAPSHOT 开关已经开启。Maven 3.10+ 的
+本机 GPG 私钥可用，并且 `io.github.lykketreff` 的 SNAPSHOT 开关已经开启。Maven 3.10+ 的
 `repositoryOrigins` 配置见父项目 README。
 
 ## License
