@@ -1,10 +1,10 @@
-package io.github.loongmain.modelrouter.rerank;
+package io.github.lykketreff.modelrouter.rerank;
 
 import io.agentscope.core.model.transport.HttpRequest;
 import io.agentscope.core.util.JsonUtils;
-import io.github.loongmain.modelrouter.embeddingrerank.FakeHttpTransport;
-import io.github.loongmain.modelrouter.rerank.RerankRouterProperties.ModelConfig;
-import io.github.loongmain.modelrouter.rerank.RerankRouterProperties.ProviderConfig;
+import io.github.lykketreff.modelrouter.embeddingrerank.FakeHttpTransport;
+import io.github.lykketreff.modelrouter.rerank.RerankRouterProperties.ModelConfig;
+import io.github.lykketreff.modelrouter.rerank.RerankRouterProperties.ProviderConfig;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

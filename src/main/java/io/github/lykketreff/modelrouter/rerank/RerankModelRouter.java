@@ -1,32 +1,29 @@
-package io.github.loongmain.modelrouter.embedding;
-
-import io.agentscope.core.embedding.EmbeddingModel;
+package io.github.lykketreff.modelrouter.rerank;
 
 import java.util.Set;
 
 /**
- * Embedding 模型路由入口。
+ * Rerank 模型路由入口。
  *
- * <p>返回值直接使用 AgentScope Java 2.0 的 {@link EmbeddingModel}，业务方可以将其交给
- * AgentScope 的 {@code SimpleKnowledge} 等 RAG 组件。厂商、协议、Base URL、API Key、
- * 模型名和向量维度均来自 {@code loongmain.model-router.embedding.*} 配置。
+ * <p>业务代码按「厂商 key + 模型别名」取得 {@link RerankModel}，切换厂商或模型无需修改
+ * 业务代码。所有配置来自 {@code loongmain.model-router.rerank.*}。
  */
-public interface EmbeddingModelRouter {
+public interface RerankModelRouter {
 
     /**
      * 使用当前激活厂商的默认模型。
      */
-    EmbeddingModel getModel();
+    RerankModel getModel();
 
     /**
      * 使用指定厂商的默认模型。
      */
-    EmbeddingModel getModel(String provider);
+    RerankModel getModel(String provider);
 
     /**
-     * 使用指定厂商和模型别名对应的 AgentScope {@link EmbeddingModel}。
+     * 使用指定厂商和模型别名对应的 Rerank 模型。
      */
-    EmbeddingModel getModel(String provider, String modelKey);
+    RerankModel getModel(String provider, String modelKey);
 
     /**
      * 已配置的厂商 key。

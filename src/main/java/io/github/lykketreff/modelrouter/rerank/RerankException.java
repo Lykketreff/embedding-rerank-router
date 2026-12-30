@@ -1,4 +1,4 @@
-package io.github.loongmain.modelrouter.rerank;
+package io.github.lykketreff.modelrouter.rerank;
 
 /**
  * Rerank 调用异常。

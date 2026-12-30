@@ -7,7 +7,7 @@
 # 4) embedding 的 dimensions 可按模型配置；
 # 5) rerank 的 endpoint-path、top-n 可在厂商级设置，并由模型级覆盖。
 # ============================================================================
-loongmain:
+lykke:
   model-router:
     embedding:
       default-provider: dashscope

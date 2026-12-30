@@ -1,4 +1,4 @@
-package io.github.loongmain.modelrouter.rerank;
+package io.github.lykketreff.modelrouter.rerank;
 
 /**
  * 厂商级与模型级配置合并后的最终 Rerank 参数。

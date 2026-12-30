@@ -1,12 +1,12 @@
-package io.github.loongmain.modelrouter.embedding;
+package io.github.lykketreff.modelrouter.embedding;
 
 import io.agentscope.core.embedding.EmbeddingModel;
 import io.agentscope.core.embedding.dashscope.DashScopeMultiModalEmbedding;
 import io.agentscope.core.embedding.dashscope.DashScopeTextEmbedding;
 import io.agentscope.core.embedding.ollama.OllamaTextEmbedding;
 import io.agentscope.core.embedding.openai.OpenAITextEmbedding;
-import io.github.loongmain.modelrouter.embedding.EmbeddingRouterProperties.ModelConfig;
-import io.github.loongmain.modelrouter.embedding.EmbeddingRouterProperties.ProviderConfig;
+import io.github.lykketreff.modelrouter.embedding.EmbeddingRouterProperties.ModelConfig;
+import io.github.lykketreff.modelrouter.embedding.EmbeddingRouterProperties.ProviderConfig;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

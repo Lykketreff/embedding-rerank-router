@@ -1,7 +1,8 @@
-package io.github.loongmain.modelrouter.rerank;
+package io.github.lykketreff.modelrouter.embedding;
 
-import io.github.loongmain.modelrouter.rerank.RerankRouterProperties.ModelConfig;
-import io.github.loongmain.modelrouter.rerank.RerankRouterProperties.ProviderConfig;
+import io.agentscope.core.embedding.EmbeddingModel;
+import io.github.lykketreff.modelrouter.embedding.EmbeddingRouterProperties.ModelConfig;
+import io.github.lykketreff.modelrouter.embedding.EmbeddingRouterProperties.ProviderConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -14,20 +15,21 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * {@link RerankModelRouter} 的默认实现。
+ * {@link EmbeddingModelRouter} 的默认实现。
  *
  * <p>模型按「厂商 key + 模型别名」缓存。配置对象在启动后视为只读。
  */
-class DefaultRerankModelRouter implements RerankModelRouter {
+class DefaultEmbeddingModelRouter implements EmbeddingModelRouter {
 
-    private static final Logger log = LoggerFactory.getLogger(DefaultRerankModelRouter.class);
+    private static final Logger log = LoggerFactory.getLogger(DefaultEmbeddingModelRouter.class);
 
-    private final RerankRouterProperties properties;
-    private final RerankModelFactory factory;
-    private final Map<ModelCacheKey, RerankModel> cache = new ConcurrentHashMap<>();
+    private final EmbeddingRouterProperties properties;
+    private final EmbeddingModelFactory factory;
+    private final Map<ModelCacheKey, EmbeddingModel> cache = new ConcurrentHashMap<>();
     private final AtomicReference<String> activeProvider = new AtomicReference<>();
 
-    DefaultRerankModelRouter(RerankRouterProperties properties, RerankModelFactory factory) {
+    DefaultEmbeddingModelRouter(EmbeddingRouterProperties properties,
+                                EmbeddingModelFactory factory) {
         this.properties = Objects.requireNonNull(properties, "properties");
         this.factory = Objects.requireNonNull(factory, "factory");
 
@@ -35,7 +37,7 @@ class DefaultRerankModelRouter implements RerankModelRouter {
         if (configuredDefault != null) {
             if (!properties.getProviders().containsKey(configuredDefault)) {
                 throw new IllegalArgumentException(
-                        "loongmain.model-router.rerank.default-provider 指向不存在的厂商: "
+                        "loongmain.model-router.embedding.default-provider 指向不存在的厂商: "
                                 + configuredDefault + "，可选厂商: "
                                 + properties.getProviders().keySet());
             }
@@ -48,25 +50,25 @@ class DefaultRerankModelRouter implements RerankModelRouter {
     }
 
     @Override
-    public RerankModel getModel() {
+    public EmbeddingModel getModel() {
         String provider = activeProvider.get();
         if (provider == null) {
             throw new IllegalStateException(
-                    "没有配置任何 Rerank 厂商，请检查 loongmain.model-router.rerank.providers");
+                    "没有配置任何 Embedding 厂商，请检查 loongmain.model-router.embedding.providers");
         }
         return getModel(provider);
     }
 
     @Override
-    public RerankModel getModel(String provider) {
+    public EmbeddingModel getModel(String provider) {
         return getModel(provider, defaultModelKeyOf(provider));
     }
 
     @Override
-    public RerankModel getModel(String provider, String modelKey) {
+    public EmbeddingModel getModel(String provider, String modelKey) {
         ProviderConfig providerConfig = providerConfig(provider);
         ModelConfig modelConfig = modelConfig(provider, modelKey);
-        ResolvedRerankModel resolved = resolve(provider, modelKey, providerConfig, modelConfig);
+        ResolvedEmbeddingModel resolved = resolve(provider, modelKey, providerConfig, modelConfig);
 
         return cache.computeIfAbsent(new ModelCacheKey(provider, modelKey),
                 key -> factory.create(resolved));
@@ -100,14 +102,14 @@ class DefaultRerankModelRouter implements RerankModelRouter {
         return providerConfig.getModels().keySet().stream()
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException(
-                        "厂商 " + provider + " 未配置任何 Rerank 模型"));
+                        "厂商 " + provider + " 未配置任何 Embedding 模型"));
     }
 
     @Override
     public void switchProvider(String provider) {
         providerConfig(provider);
         activeProvider.set(provider);
-        log.info("Switched active rerank provider to {}", provider);
+        log.info("Switched active embedding provider to {}", provider);
     }
 
     @Override
@@ -115,14 +117,14 @@ class DefaultRerankModelRouter implements RerankModelRouter {
         return activeProvider.get();
     }
 
-    private ResolvedRerankModel resolve(String provider,
-                                        String modelKey,
-                                        ProviderConfig providerConfig,
-                                        ModelConfig modelConfig) {
+    private ResolvedEmbeddingModel resolve(String provider,
+                                           String modelKey,
+                                           ProviderConfig providerConfig,
+                                           ModelConfig modelConfig) {
         String modelName = trimToNull(modelConfig.getModelName());
         if (modelName == null) {
             throw new IllegalArgumentException(
-                    "Rerank 模型 " + provider + "/" + modelKey + " 未配置 model-name");
+                    "Embedding 模型 " + provider + "/" + modelKey + " 未配置 model-name");
         }
 
         String protocol = firstNonBlank(
@@ -131,34 +133,33 @@ class DefaultRerankModelRouter implements RerankModelRouter {
                 provider);
         if (protocol == null) {
             throw new IllegalArgumentException(
-                    "Rerank 模型 " + provider + "/" + modelKey + " 无法确定 protocol");
+                    "Embedding 模型 " + provider + "/" + modelKey + " 无法确定 protocol");
         }
 
-        Integer topN = modelConfig.getTopN() != null
-                ? modelConfig.getTopN()
-                : providerConfig.getTopN();
-        if (topN != null && topN <= 0) {
+        Integer dimensions = modelConfig.getDimensions() != null
+                ? modelConfig.getDimensions()
+                : providerConfig.getDimensions();
+        if (dimensions != null && dimensions <= 0) {
             throw new IllegalArgumentException(
-                    "Rerank 模型 " + provider + "/" + modelKey
-                            + " 的 top-n 必须大于 0，实际值: " + topN);
+                    "Embedding 模型 " + provider + "/" + modelKey
+                            + " 的 dimensions 必须大于 0，实际值: " + dimensions);
         }
 
-        return new ResolvedRerankModel(
+        return new ResolvedEmbeddingModel(
                 provider,
                 modelKey,
                 protocol,
                 providerConfig.getApiKey(),
                 providerConfig.getBaseUrl(),
-                firstNonBlank(modelConfig.getEndpointPath(), providerConfig.getEndpointPath()),
                 modelName,
-                topN);
+                dimensions);
     }
 
     private ProviderConfig providerConfig(String provider) {
         ProviderConfig providerConfig = properties.getProviders().get(provider);
         if (providerConfig == null) {
             throw new IllegalArgumentException(
-                    "未配置的 Rerank 厂商: " + provider
+                    "未配置的 Embedding 厂商: " + provider
                             + "，可选厂商: " + properties.getProviders().keySet());
         }
         return providerConfig;
@@ -168,7 +169,7 @@ class DefaultRerankModelRouter implements RerankModelRouter {
         ModelConfig modelConfig = providerConfig(provider).getModels().get(modelKey);
         if (modelConfig == null) {
             throw new IllegalArgumentException(
-                    "厂商 " + provider + " 下无 Rerank 模型别名: " + modelKey
+                    "厂商 " + provider + " 下无 Embedding 模型别名: " + modelKey
                             + "，可选模型: " + providerConfig(provider).getModels().keySet());
         }
         return modelConfig;

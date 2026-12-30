@@ -1,4 +1,4 @@
-package io.github.loongmain.modelrouter.embedding;
+package io.github.lykketreff.modelrouter.embedding;
 
 /**
  * 厂商级与模型级配置合并后的最终 Embedding 参数。

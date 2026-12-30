@@ -1,10 +1,10 @@
-package io.github.loongmain.modelrouter.embeddingrerank;
+package io.github.lykketreff.modelrouter.embeddingrerank;
 
 import io.agentscope.core.embedding.openai.OpenAITextEmbedding;
-import io.github.loongmain.modelrouter.embedding.EmbeddingModelRouter;
-import io.github.loongmain.modelrouter.embedding.EmbeddingRouterAutoConfiguration;
-import io.github.loongmain.modelrouter.rerank.RerankModelRouter;
-import io.github.loongmain.modelrouter.rerank.RerankRouterAutoConfiguration;
+import io.github.lykketreff.modelrouter.embedding.EmbeddingModelRouter;
+import io.github.lykketreff.modelrouter.embedding.EmbeddingRouterAutoConfiguration;
+import io.github.lykketreff.modelrouter.rerank.RerankModelRouter;
+import io.github.lykketreff.modelrouter.rerank.RerankRouterAutoConfiguration;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;

@@ -1,4 +1,4 @@
-package io.github.loongmain.modelrouter.embeddingrerank;
+package io.github.lykketreff.modelrouter.embeddingrerank;
 
 import io.agentscope.core.model.transport.HttpRequest;
 import io.agentscope.core.model.transport.HttpResponse;

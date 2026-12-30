@@ -1,2 +1,2 @@
-io.github.loongmain.modelrouter.embedding.EmbeddingRouterAutoConfiguration
-io.github.loongmain.modelrouter.rerank.RerankRouterAutoConfiguration
+io.github.lykketreff.modelrouter.embedding.EmbeddingRouterAutoConfiguration
+io.github.lykketreff.modelrouter.rerank.RerankRouterAutoConfiguration

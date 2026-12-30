@@ -1,4 +1,4 @@
-package io.github.loongmain.modelrouter.embedding;
+package io.github.lykketreff.modelrouter.embedding;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
@@ -31,7 +31,7 @@ import java.util.Map;
  *   <li>{@code ollama}：AgentScope {@code OllamaTextEmbedding}</li>
  * </ul>
  */
-@ConfigurationProperties(prefix = "loongmain.model-router.embedding", ignoreUnknownFields = false)
+@ConfigurationProperties(prefix = "lykke.model-router.embedding", ignoreUnknownFields = false)
 public class EmbeddingRouterProperties {
 
     /**

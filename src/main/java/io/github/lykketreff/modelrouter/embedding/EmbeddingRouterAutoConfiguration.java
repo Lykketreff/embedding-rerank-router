@@ -1,4 +1,4 @@
-package io.github.loongmain.modelrouter.embedding;
+package io.github.lykketreff.modelrouter.embedding;
 
 import io.agentscope.core.embedding.EmbeddingModel;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
